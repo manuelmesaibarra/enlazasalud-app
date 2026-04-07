@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>EnlazaSalud - Pharmacy Medicine Request Platform</title>
+  <meta name="theme-color" content="#1A2B44">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@400;600;700&family=Mukta+Mahee:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --navy: #1A2B44;
+      --teal: #0AAAB7;
+      --gold: #F5C542;
+      --danger: #e74c3c;
+    }
+
+    body {
+      font-family: 'Mukta Mahee', sans-serif;
+      background: #f5f5f5;
+      color: #333;
+    }
+
+    .app-container {
+      max-width: 393px;
+      margin: 0 auto;
+      background: white;
+      min-height: 100vh;
+      position: relative;
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .app-header {
+      background: var(--navy);
+      color: white;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 18px;
+      font-weight: 600;
+      font-family: 'Bai Jamjuree', sans-serif;
+    }
+
+    .app-logo {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .hamburger {
+      background: none;
+      border: none;
+      color: white;
+      cursor: pointer;
+      font-size: 24px;
+    }
+
+    .app-content {
+      padding: 20px;
+      min-height: calc(100vh - 160px);
+      overflow-y: auto;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 393px;
+      width: 100%;
+      background: white;
+      border-top: 1px solid #e0e0e0;
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0;
+      z-index: 100;
+    }
+
+    .nav-item {
+      flex: 1;
+      text-align: center;
+      padding: 8px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-family: 'Mukta Mahee', sans-serif;
+      color: #999;
+      font-size: 12px;
+      transition: all 0.3s;
+    }
+
+    .nav-item.active {
+      color: var(--teal);
+      font-weight: 600;
+    }
+
+    .nav-item svg {
+      width: 24px;
+      height: 24px;
+      margin: 0 auto 4px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+    }
+
+    /* Search Tab Styles */
+    .search-hero {
+      margin-bottom: 24px;
+    }
+
+    .search-hero h2 {
+      font-family: 'Bai Jamjuree', sans-serif;
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: var(--navy);
+    }
+
+    .search-inputs {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .search-input-wrapper {
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-family: 'Mukta Mahee', sans-serif;
+      font-size: 14px;
+    }
+
+    .search-input.error {
+      border-color: var(--danger);
+      background: #fff5f5;
+    }
+
+    .search-input-error {
+      color: var(--danger);
+      font-size: 12px;
+      margin-top: 4px;
+      display: none;
+    }
+
+    .search-input-error.show {
+      display: block;
+    }
+
+    .search-button {
+      background: var(--navy);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-family: 'Bai Jamjuree', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .search-button:hover {
+      background: #0d1a2f;
+    }
+
+    .search-button.error {
+      background: var(--danger);
+      animation: shake 0.5s;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    /* Filter tabs */
+    .filter-tabs {
+      display: flex;
+      gap: 16px;
+      margin: 16px 0;
+      border-bottom: 1px solid #eee;
+      overflow-x: auto;
+    }
+
+    .filter-tab {
+      padding: 12px 8px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #999;
+      font-size: 14px;
+      white-space: nowrap;
+      border-bottom: 3px solid transparent;
+      transition: all 0.3s;
+    }
+
+    .filter-tab.active {
+      color: var(--teal);
+      border-bottom-color: var(--teal);
+    }
+
+    /* Pharmacy Cards */
+    .pharmacy-card {
+      background: white;
+      border: 1px solid #eee;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .pharmacy-card:hover {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .pharmacy-card-header {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .pharmacy-avatar {
+      width: 48px;
+      height: 48px;
+      background: #f0f0f0;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .pharmacy-avatar svg {
+      width: 32px;
+      height: 32px;
+    }
+
+    .pharmacy-info {
+      flex: 1;
+    }
+
+    .pharmacy-name {
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--navy);
+    }
+
+    .pharmacy-address {
+      font-size: 12px;
+      color: #999;
+      margin-top: 2px;
+    }
+
+    .pharmacy-meta {
+      font-size: 12px;
+      color: #666;
+      margin-top: 4px;
+    }
+
+    .pharmacy-status-badge {
+      display: inline-block;
+      background: #e6f7f7;
+      color: var(--teal);
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .pharmacy-rating {
+      font-size: 14px;
+      color: #f59e0b;
+    }
+
+    .pharmacy-distance {
+      font-size: 12px;
+      color: var(--teal);
+      font-weight: 600;
+    }
+
+    .request-btn {
+      background: var(--teal);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 12px;
+      width: 100%;
+    }
+
+    .request-btn:hover {
+      background: #0991a0;
+    }
+
+    /* Request/Order Cards */
+    .request-card {
+      background: white;
+      border: 1px solid #eee;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .request-card-main {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .request-avatar {
+      width: 40px;
+      height: 40px;
+      background: #f0f0f0;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .request-pharmacy {
+      flex: 1;
+    }
+
+    .request-id {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--navy);
+    }
+
+    .request-date {
+      font-size: 12px;
+      color: #999;
+      margin-top: 2px;
+    }
+
+    .request-status-badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+
+    .status-badge.pending {
+      background: #fef3c7;
+      color: #d97706;
+    }
+
+    .status-badge.accepted {
+      background: #d1fae5;
+      color: #059669;
+    }
+
+    .status-badge.cancelled {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    .request-expanded {
+      display: none;
+      border-top: 1px solid #eee;
+      padding-top: 12px;
+      margin-top: 12px;
+    }
+
+    .request-expanded.active {
+      display: block;
+    }
+
+    .request-meds {
+      font-size: 12px;
+      color: #666;
+      line-height: 1.6;
+    }
+
+    .request-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      flex: 1;
+      min-width: 80px;
+      padding: 8px 12px;
+      border: 1px solid #ddd;
+      background: white;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .action-btn:hover {
+      border-color: var(--teal);
+      color: var(--teal);
+    }
+
+    .action-btn.primary {
+      background: var(--teal);
+      color: white;
+      border-color: var(--teal);
+    }
+
+    .action-btn.danger {
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .chevron-icon {
+      position: absolute;
+      right: 14px;
+      top: 75px;
+      cursor: pointer;
+      width: 24px;
+      height: 24px;
+      color: #999;
+      transition: transform 0.3s;
+    }
+
+    .chevron-icon.open {
+      transform: rotate(180deg);
+    }
+
+    /* Modal/Overlay */
+    .overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 200;
+    }
+
+    .overlay.show {
+      display: block;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      max-width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+      z-index: 250;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal.show {
+      display: block;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 12px;
+    }
+
+    .modal-header h3 {
+      font-family: 'Bai Jamjuree', sans-serif;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: #999;
+    }
+
+    .modal-body {
+      margin-bottom: 16px;
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      border-top: 1px solid #eee;
+      padding-top: 12px;
+    }
+
+    .modal-btn {
+      padding: 10px 20px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+
+    .modal-btn.primary {
+      background: var(--teal);
+      color: white;
+      border-color: var(--teal);
+    }
+
+    .modal-btn.secondary {
+      background: white;
+      color: var(--navy);
+    }
+
+    /* Estimate/Order Table */
+    .estimate-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin: 12px 0;
+    }
+
+    .estimate-table th,
+    .estimate-table td {
+      padding: 8px;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+    }
+
+    .estimate-table th {
+      background: #f5f5f5;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .estimate-summary {
+      background: #f9fafb;
+      padding: 12px;
+      border-radius: 8px;
+      margin: 12px 0;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      font-size: 13px;
+    }
+
+    .summary-row.total {
+      font-weight: 600;
+      color: var(--teal);
+      border-top: 1px solid #e0e0e0;
+      padding-top: 8px;
+      margin-top: 8px;
+    }
+
+    /* Empty State */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      text-align: center;
+      color: #999;
+    }
+
+    .empty-state svg {
+      width: 64px;
+      height: 64px;
+      margin-bottom: 12px;
+      opacity: 0.5;
+    }
+
+    .empty-state h3 {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+
+    .empty-state p {
+      font-size: 13px;
+      color: #999;
+    }
+
+    /* Utility Classes */
+    .hidden {
+      display: none !important;
+    }
+
+    .mb-16 {
+      margin-bottom: 16px;
+    }
+
+    .mt-12 {
+      margin-top: 12px;
+    }
+
+    .text-center {
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <div class="app-header">
+      <span class="app-logo">EnlazaSalud</span>
+      <button class="hamburger" onclick="toggleMenu()">☰</button>
+    </div>
+
+    <!-- Main Content -->
+    <div class="app-content" id="mainContent">
+      <!-- HOME TAB -->
+      <div id="homeTab" class="tab-content">
+        <div class="search-hero">
+          <h2>Welcome to EnlazaSalud</h2>
+          <p style="color: #666; font-size: 14px; margin-bottom: 16px;">Find pharmacies and request medicines near you.</p>
+        </div>
+        <button class="request-btn" onclick="navigateTo('pharmacies')" style="width: 100%; background: var(--teal);">
+          Search Pharmacies
+        </button>
+      </div>
+
+      <!-- PHARMACIES TAB -->
+      <div id="pharmaciesTab" class="tab-content hidden">
+        <div class="filter-tabs">
+          <button class="filter-tab active" onclick="switchPharmacyTab('search', this)">Search</button>
+          <button class="filter-tab" onclick="switchPharmacyTab('requests', this)">Requests</button>
+          <button class="filter-tab" onclick="switchPharmacyTab('orders', this)">Orders</button>
+        </div>
+
+        <!-- SEARCH PHARMACY -->
+        <div id="searchTab" class="pharmacy-sub-tab">
+          <div class="search-hero">
+            <h2>Find Pharmacies Near You</h2>
+          </div>
+          <div class="search-inputs">
+            <div class="search-input-wrapper">
+              <input class="search-input" id="locationInput" type="text" placeholder="Location" autocomplete="off">
+              <div class="search-input-error" id="locationError">Please enter a location</div>
+            </div>
+            <select class="search-input" id="radiusSelect">
+              <option>0.5 km</option>
+              <option>1 km</option>
+              <option>2 km</option>
+              <option>5 km</option>
+              <option>10 km</option>
+            </select>
+            <input class="search-input" id="insuranceInput" type="text" placeholder="Insurance (optional)" autocomplete="off">
+            <button class="search-button" onclick="searchPharmacies()">SEARCH</button>
+          </div>
+          <div id="searchResults" style="margin-top: 24px;">
+          </div>
+        </div>
+
+        <!-- MEDICINE REQUESTS -->
+        <div id="requestsTab" class="pharmacy-sub-tab hidden">
+          <div class="filter-tabs">
+            <button class="filter-tab active" onclick="filterRequests('all', this)">All <span id="reqCountAll">0</span></button>
+            <button class="filter-tab" onclick="filterRequests('pending', this)">Pending <span id="reqCountPending">0</span></button>
+            <button class="filter-tab" onclick="filterRequests('accepted', this)">Accepted <span id="reqCountAccepted">0</span></button>
+            <button class="filter-tab" onclick="filterRequests('cancelled', this)">Cancelled <span id="reqCountCancelled">0</span></button>
+          </div>
+          <div id="requestsList"></div>
+          <div id="requestsEmpty" class="empty-state">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+            <h3>No Medicine Requests Yet</h3>
+            <p>Your medicine requests will appear here</p>
+          </div>
+        </div>
+
+        <!-- MEDICINE ORDERS -->
+        <div id="ordersTab" class="pharmacy-sub-tab hidden">
+          <div class="filter-tabs">
+            <button class="filter-tab active" onclick="filterOrders('all', this)">All <span id="ordCountAll">0</span></button>
+            <button class="filter-tab" onclick="filterOrders('active', this)">Active <span id="ordCountActive">0</span></button>
+            <button class="filter-tab" onclick="filterOrders('completed', this)">Completed <span id="ordCountCompleted">0</span></button>
+          </div>
+          <div id="ordersList"></div>
+          <div id="ordersEmpty" class="empty-state">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+            <h3>No Medicine Orders Yet</h3>
+            <p>Your medicine orders will appear here</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- OTHER TABS (Calendar, Chat, Profile) -->
+      <div id="calendarTab" class="tab-content hidden">
+        <div class="empty-state">
+          <h3>Calendar</h3>
+          <p>Coming soon</p>
+        </div>
+      </div>
+
+      <div id="chatTab" class="tab-content hidden">
+        <div class="empty-state">
+          <h3>Chat</h3>
+          <p>Coming soon</p>
+        </div>
+      </div>
+
+      <div id="profileTab" class="tab-content hidden">
+        <div class="empty-state">
+          <h3>Profile</h3>
+          <p>Coming soon</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+      <button class="nav-item active" onclick="navigateTo('home')">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Home
+      </button>
+      <button class="nav-item" onclick="navigateTo('pharmacies')">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7v10c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5z"/></svg>
+        Pharmacies
+      </button>
+      <button class="nav-item" onclick="navigateTo('calendar')">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Calendar
+      </button>
+      <button class="nav-item" onclick="navigateTo('chat')">
+        <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+        Chat
+      </button>
+      <button class="nav-item" onclick="navigateTo('profile')">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 3a4 4 0 110 8 4 4 0 010-8z"/></svg>
+        Profile
+      </button>
+    </div>
+
+    <!-- Overlay and Modal -->
+    <div class="overlay" id="overlay" onclick="closeEstimate()"></div>
+    <div class="modal" id="estimateModal">
+      <div class="modal-header">
+        <h3>View Estimate</h3>
+        <button class="modal-close" onclick="closeEstimate()">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="estimateContent"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="modal-btn secondary" onclick="closeEstimate()">Cancel</button>
+        <button class="modal-btn primary" onclick="proceedToOrder()">Proceed to Order</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    // Initialize Supabase
+    const supabaseUrl = 'https://qnmwlhekwrfgvzwzmnxe.supabase.co';
+    const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFubXdsaGVrd3JmZ3Z6d3ptbnhlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDM4NzQ2NDIsImV4cCI6MjA1OTQ1MDY0Mn0.zc527OXrT7BzDaA94jNiTA_YYuL41M4';
+
+    let supabase = null;
+    try {
+      supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+    } catch (e) {
+      console.log('Supabase SDK not available, using fallback data');
+    }
+
+    // App State
+    let appState = {
+      currentTab: 'home',
+      pharmacies: [],
+      medicineRequests: [],
+      medicineOrders: [],
+      selectedPharmacy: null,
+      currentEstimateIndex: null
+    };
+
+    // Mock Data
+    const mockPharmacies = [
+      {
+        id: 1,
+        name: 'Farmacia Carol',
+        address: 'Av. Abraham Lincoln 452',
+        rating: 4.8,
+        distance: 0.3,
+        status: 'Open',
+        closesAt: '11:00 pm',
+        delivery: ['Same-day', 'Regular', 'Pickup'],
+        insurance: ['SeNaSa', 'ARS Humano', 'ARS Palic'],
+        recommended: true
+      },
+      {
+        id: 2,
+        name: 'King\'s Pharmacy',
+        address: 'Calle El Conde 203',
+        rating: 4.5,
+        distance: 0.8,
+        status: 'Open',
+        closesAt: '10:00 pm',
+        delivery: ['Regular', 'Pickup'],
+        insurance: ['SeNaSa', 'ARS Universal'],
+        recommended: false
+      },
+      {
+        id: 3,
+        name: 'Farmacia del Norte',
+        address: 'Av. 27 de Febrero 115',
+        rating: 4.2,
+        distance: 1.2,
+        status: 'Open',
+        closesAt: '9:00 pm',
+        delivery: ['Pickup'],
+        insurance: ['SeNaSa'],
+        recommended: false
+      },
+      {
+        id: 4,
+        name: 'Farmacia del Pueblo',
+        address: 'Av. Independencia 55',
+        rating: 4.6,
+        distance: 1.5,
+        status: 'Open',
+        closesAt: '9:00 pm',
+        delivery: ['Pickup'],
+        insurance: ['SeNaSa', 'ARS Humano'],
+        recommended: false
+      },
+      {
+        id: 5,
+        name: 'Farmacia López',
+        address: 'Calle Max Henríquez 80',
+        rating: 4.0,
+        distance: 2.1,
+        status: 'Open',
+        closesAt: '8:00 pm',
+        delivery: ['Regular', 'Pickup'],
+        insurance: ['ARS Palic'],
+        recommended: false
+      },
+      {
+        id: 6,
+        name: 'Farma Bienestar',
+        address: 'Av. Winston Churchill 1002',
+        rating: 4.3,
+        distance: 2.8,
+        status: 'Open',
+        closesAt: '10:00 pm',
+        delivery: ['Same-day', 'Pickup'],
+        insurance: ['SeNaSa', 'Palic'],
+        recommended: false
+      }
+    ];
+
+    const mockMedicines = [
+      { id: 1, name: 'Tab. Bizoran 20mg', generic: 'Bisoprolol Fumarate', price: 245.00 },
+      { id: 2, name: 'Tab. Azitor 500mg', generic: 'Azithromycin', price: 380.00 },
+      { id: 3, name: 'Cap. Omeprazol 20mg', generic: 'Omeprazole', price: 125.00 },
+      { id: 4, name: 'Tab. Metformin 850mg', generic: 'Metformin HCl', price: 95.00 },
+      { id: 5, name: 'Tab. Losartan 50mg', generic: 'Losartan Potassium', price: 180.00 },
+      { id: 6, name: 'Cap. Amoxicilina 500mg', generic: 'Amoxicillin', price: 155.00 },
+      { id: 7, name: 'Tab. Atorvastatin 20mg', generic: 'Atorvastatin', price: 310.00 },
+      { id: 8, name: 'Tab. Acetaminofen 500mg', generic: 'Acetaminophen', price: 45.00 }
+    ];
+
+    const mockRequests = [
+      {
+        id: '#P01267554',
+        pharmacy: 'King\'s Pharmacy',
+        status: 'pending',
+        date: 'Wed May 04',
+        medicines: 5,
+        medicineList: ['Tab. Bizoran 20mg', 'Tab. Azitor 500mg', 'Cap. Omeprazol 20mg', 'Tab. Metformin 850mg', 'Cap. Amoxicilina 500mg']
+      },
+      {
+        id: '#P01267540',
+        pharmacy: 'Farmacia Carol',
+        status: 'accepted',
+        date: 'Fri May 06',
+        medicines: 3,
+        medicineList: ['Tab. Losartan 50mg', 'Tab. Atorvastatin 20mg', 'Tab. Acetaminofen 500mg']
+      },
+      {
+        id: '#P01267532',
+        pharmacy: 'Farmacia del Norte',
+        status: 'pending',
+        date: 'Mon May 09',
+        medicines: 2,
+        medicineList: ['Cap. Amoxicilina 500mg', 'Tab. Metformin 850mg']
+      },
+      {
+        id: '#P01267521',
+        pharmacy: 'King\'s Pharmacy',
+        status: 'cancelled',
+        date: 'Thu Apr 28',
+        medicines: 4,
+        medicineList: ['Tab. Bizoran 20mg', 'Cap. Omeprazol 20mg', 'Tab. Losartan 50mg', 'Tab. Metformin 850mg']
+      },
+      {
+        id: '#P01267515',
+        pharmacy: 'Farmacia del Pueblo',
+        status: 'accepted',
+        date: 'Tue May 03',
+        medicines: 6,
+        medicineList: ['Tab. Bizoran 20mg', 'Tab. Azitor 500mg', 'Cap. Omeprazol 20mg', 'Tab. Metformin 850mg', 'Tab. Losartan 50mg', 'Cap. Amoxicilina 500mg']
+      },
+      {
+        id: '#P01267508',
+        pharmacy: 'Farmacia Carol',
+        status: 'pending',
+        date: 'Sat May 07',
+        medicines: 1,
+        medicineList: ['Tab. Atorvastatin 20mg']
+      }
+    ];
+
+    const mockOrders = [
+      {
+        id: '#ORD-5001',
+        pharmacy: 'Farmacia Carol',
+        status: 'active',
+        items: 3,
+        total: 'RD$2,341.40',
+        delivery: 'preparing',
+        payment: 'Paid - Cash'
+      },
+      {
+        id: '#ORD-5002',
+        pharmacy: 'King\'s Pharmacy',
+        status: 'active',
+        items: 2,
+        total: 'RD$814.40',
+        delivery: 'transit',
+        payment: 'Paid - Insurance'
+      },
+      {
+        id: '#ORD-5003',
+        pharmacy: 'Farmacia del Norte',
+        status: 'completed',
+        items: 5,
+        total: 'RD$4,120.00',
+        delivery: 'delivered',
+        payment: 'Paid - Cash'
+      }
+    ];
+
+    // Initialize App
+    async function initializeApp() {
+      appState.pharmacies = mockPharmacies;
+      appState.medicineRequests = mockRequests;
+      appState.medicineOrders = mockOrders;
+
+      try {
+        if (supabase) {
+          const { data, error } = await supabase.from('medicine_requests').select('*');
+          if (error) throw error;
+          if (data && data.length > 0) {
+            appState.medicineRequests = data;
+          }
+        }
+      } catch (e) {
+        console.log('Using mock data for requests');
+      }
+
+      renderRequests();
+      renderOrders();
+    }
+
+    // Navigation
+    function navigateTo(tab) {
+      appState.currentTab = tab;
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+      const tabEl = document.getElementById(tab + 'Tab');
+      if (tabEl) tabEl.classList.remove('hidden');
+
+      event.target.closest('.nav-item').classList.add('active');
+    }
+
+    function switchPharmacyTab(tab, btn) {
+      document.querySelectorAll('.pharmacy-sub-tab').forEach(t => t.classList.add('hidden'));
+      document.querySelectorAll('.filter-tabs button').forEach(b => b.classList.remove('active'));
+
+      const tabEl = document.getElementById(tab + 'Tab');
+      if (tabEl) tabEl.classList.remove('hidden');
+
+      btn.classList.add('active');
+    }
+
+    // Search
+    function searchPharmacies() {
+      const location = document.getElementById('locationInput').value.trim();
+      const errorEl = document.getElementById('locationError');
+      const searchBtn = event.target;
+
+      if (!location) {
+        document.getElementById('locationInput').classList.add('error');
+        errorEl.classList.add('show');
+        searchBtn.classList.add('error');
+        setTimeout(() => {
+          document.getElementById('locationInput').classList.remove('error');
+          errorEl.classList.remove('show');
+          searchBtn.classList.remove('error');
+        }, 2500);
+        return;
+      }
+
+      renderPharmacies();
+    }
+
+    function renderPharmacies() {
+      const resultsEl = document.getElementById('searchResults');
+      let html = '';
+
+      appState.pharmacies.forEach((ph, idx) => {
+        html += `
+          <div class="pharmacy-card">
+            <div class="pharmacy-card-header">
+              <div class="pharmacy-avatar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                </svg>
+              </div>
+              <div class="pharmacy-info" style="flex: 1;">
+                <div class="pharmacy-name">${ph.name}</div>
+                <div class="pharmacy-address">${ph.address}</div>
+                <div class="pharmacy-meta">
+                  <span class="pharmacy-status-badge">${ph.status}</span>
+                  <span class="pharmacy-rating">★ ${ph.rating}</span>
+                  <span class="pharmacy-distance">${ph.distance} km away</span>
+                </div>
+              </div>
+            </div>
+            <button class="request-btn" onclick="openPharmacyPanel('${ph.name}')">
+              Request Medicines
+            </button>
+          </div>
+        `;
+      });
+
+      resultsEl.innerHTML = html;
+    }
+
+    // Pharmacy Panel
+    function openPharmacyPanel(pharmacyName) {
+      appState.selectedPharmacy = pharmacyName;
+      const pharmacy = appState.pharmacies.find(p => p.name === pharmacyName);
+
+      if (!pharmacy) return;
+
+      let html = `
+        <div class="mb-16">
+          <h3 style="color: var(--navy); font-weight: 600; margin-bottom: 8px;">${pharmacy.name}</h3>
+          <p style="color: #666; font-size: 13px;">Address: ${pharmacy.address}</p>
+          <p style="color: #666; font-size: 13px;">Rating: ★ ${pharmacy.rating}</p>
+        </div>
+
+        <div class="mb-16">
+          <h4 style="color: var(--navy); font-weight: 600; margin-bottom: 8px;">Available Medicines</h4>
+          <table class="estimate-table">
+            <thead>
+              <tr>
+                <th>Medicine</th>
+                <th>Price</th>
+              </tr>
+            </thead>
+            <tbody>
+      `;
+
+      mockMedicines.slice(0, 5).forEach(med => {
+        html += `
+          <tr>
+            <td>${med.name}</td>
+            <td>RD$${med.price.toFixed(2)}</td>
+          </tr>
+        `;
+      });
+
+      html += `
+            </tbody>
+          </table>
+        </div>
+
+        <button class="request-btn" onclick="createRequest('${pharmacyName}')" style="background: var(--teal);">
+          Create Medicine Request
+        </button>
+      `;
+
+      document.getElementById('estimateContent').innerHTML = html;
+      document.getElementById('overlay').classList.add('show');
+      document.getElementById('estimateModal').classList.add('show');
+    }
+
+    function closeEstimate() {
+      document.getElementById('overlay').classList.remove('show');
+      document.getElementById('estimateModal').classList.remove('show');
+    }
+
+    function createRequest(pharmacyName) {
+      const newRequest = {
+        id: '#P' + Math.floor(Math.random() * 100000000),
+        pharmacy: pharmacyName,
+        status: 'pending',
+        date: new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }),
+        medicines: 3,
+        medicineList: mockMedicines.slice(0, 3).map(m => m.name)
+      };
+
+      appState.medicineRequests.unshift(newRequest);
+      renderRequests();
+      closeEstimate();
+
+      // Try to save to Supabase
+      if (supabase) {
+        supabase.from('medicine_requests').insert([newRequest]).catch(e => console.log('Supabase insert error:', e));
+      }
+    }
+
+    function proceedToOrder() {
+      if (appState.currentEstimateIndex !== null) {
+        const request = appState.medicineRequests[appState.currentEstimateIndex];
+        const newOrder = {
+          id: '#ORD-' + Math.floor(Math.random() * 10000),
+          pharmacy: request.pharmacy,
+          status: 'active',
+          items: request.medicines,
+          total: 'RD$' + (request.medicines * 500).toFixed(2),
+          delivery: 'preparing',
+          payment: 'Pending'
+        };
+
+        appState.medicineOrders.unshift(newOrder);
+        appState.medicineRequests.splice(appState.currentEstimateIndex, 1);
+
+        renderRequests();
+        renderOrders();
+        closeEstimate();
+      }
+    }
+
+    // Requests
+    function renderRequests() {
+      const listEl = document.getElementById('requestsList');
+      const emptyEl = document.getElementById('requestsEmpty');
+
+      if (appState.medicineRequests.length === 0) {
+        listEl.innerHTML = '';
+        emptyEl.style.display = 'flex';
+        return;
+      }
+
+      emptyEl.style.display = 'none';
+
+      const pending = appState.medicineRequests.filter(r => r.status === 'pending').length;
+      const accepted = appState.medicineRequests.filter(r => r.status === 'accepted').length;
+      const cancelled = appState.medicineRequests.filter(r => r.status === 'cancelled').length;
+
+      document.getElementById('reqCountAll').textContent = appState.medicineRequests.length;
+      document.getElementById('reqCountPending').textContent = pending;
+      document.getElementById('reqCountAccepted').textContent = accepted;
+      document.getElementById('reqCountCancelled').textContent = cancelled;
+
+      let html = '';
+      appState.medicineRequests.forEach((req, idx) => {
+        const statusColor = req.status === 'pending' ? 'pending' : req.status === 'accepted' ? 'accepted' : 'cancelled';
+        html += `
+          <div class="request-card" data-status="${req.status}">
+            <div class="request-card-main">
+              <div class="request-avatar"></div>
+              <div class="request-pharmacy">
+                <div class="request-id">${req.pharmacy}</div>
+                <div class="request-date">${req.id} • ${req.date}</div>
+                <span class="request-status-badge status-badge ${statusColor}">${req.status.charAt(0).toUpperCase() + req.status.slice(1)}</span>
+              </div>
+              <div style="text-align: right; font-size: 13px; color: #999;">
+                <div>${req.medicines} medicines</div>
+              </div>
+              <button class="chevron-icon" onclick="toggleExpand(event)" style="cursor: pointer;">▼</button>
+            </div>
+            <div class="request-expanded">
+              <div class="request-meds">
+                <strong>Medicines:</strong> ${req.medicineList.join(', ')}
+              </div>
+              <div class="request-actions">
+                ${req.status === 'accepted' ? `<button class="action-btn primary" onclick="viewEstimate(${idx})">View Estimate</button>` : ''}
+                <button class="action-btn danger" onclick="cancelRequest(${idx})">Cancel</button>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      listEl.innerHTML = html;
+    }
+
+    function filterRequests(status, btn) {
+      document.querySelectorAll('#requestsTab .filter-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      document.querySelectorAll('[data-status]').forEach(card => {
+        card.style.display = status === 'all' || card.dataset.status === status ? '' : 'none';
+      });
+    }
+
+    function cancelRequest(idx) {
+      appState.medicineRequests[idx].status = 'cancelled';
+      renderRequests();
+    }
+
+    function viewEstimate(idx) {
+      appState.currentEstimateIndex = idx;
+      const req = appState.medicineRequests[idx];
+
+      let html = `
+        <div class="mb-16">
+          <h4 style="color: var(--navy); font-weight: 600; margin-bottom: 8px;">${req.pharmacy}</h4>
+          <p style="color: #666; font-size: 13px;">Request ID: ${req.id}</p>
+        </div>
+
+        <div class="mb-16">
+          <h4 style="color: var(--navy); font-weight: 600; margin-bottom: 8px;">Medicines</h4>
+          <table class="estimate-table">
+            <thead>
+              <tr>
+                <th>Medicine</th>
+                <th>Price</th>
+              </tr>
+            </thead>
+            <tbody>
+      `;
+
+      req.medicineList.forEach(med => {
+        const medicine = mockMedicines.find(m => m.name === med);
+        const price = medicine ? medicine.price : 200;
+        html += `<tr><td>${med}</td><td>RD$${price.toFixed(2)}</td></tr>`;
+      });
+
+      const subtotal = req.medicines * 200;
+      const itbis = subtotal * 0.018;
+      const total = subtotal + itbis;
+
+      html += `
+            </tbody>
+          </table>
+        </div>
+
+        <div class="estimate-summary">
+          <div class="summary-row">
+            <span>Subtotal:</span>
+            <span>RD$${subtotal.toFixed(2)}</span>
+          </div>
+          <div class="summary-row">
+            <span>ITBIS (1.8%):</span>
+            <span>RD$${itbis.toFixed(2)}</span>
+          </div>
+          <div class="summary-row total">
+            <span>Total:</span>
+            <span>RD$${total.toFixed(2)}</span>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('estimateContent').innerHTML = html;
+      document.getElementById('overlay').classList.add('show');
+      document.getElementById('estimateModal').classList.add('show');
+    }
+
+    // Orders
+    function renderOrders() {
+      const listEl = document.getElementById('ordersList');
+      const emptyEl = document.getElementById('ordersEmpty');
+
+      if (appState.medicineOrders.length === 0) {
+        listEl.innerHTML = '';
+        emptyEl.style.display = 'flex';
+        return;
+      }
+
+      emptyEl.style.display = 'none';
+
+      const active = appState.medicineOrders.filter(o => o.status === 'active').length;
+      const completed = appState.medicineOrders.filter(o => o.status === 'completed').length;
+
+      document.getElementById('ordCountAll').textContent = appState.medicineOrders.length;
+      document.getElementById('ordCountActive').textContent = active;
+      document.getElementById('ordCountCompleted').textContent = completed;
+
+      let html = '';
+      appState.medicineOrders.forEach((ord, idx) => {
+        html += `
+          <div class="request-card" data-status="${ord.status}">
+            <div class="request-card-main">
+              <div class="request-avatar"></div>
+              <div class="request-pharmacy">
+                <div class="request-id">${ord.pharmacy}</div>
+                <div class="request-date">${ord.id} • ${ord.total}</div>
+                <div style="margin-top: 4px;">
+                  <span class="request-status-badge status-badge ${ord.status}">${ord.status.charAt(0).toUpperCase() + ord.status.slice(1)}</span>
+                  <span class="request-status-badge status-badge accepted" style="margin-left: 4px;">${ord.delivery.charAt(0).toUpperCase() + ord.delivery.slice(1)}</span>
+                </div>
+              </div>
+              <button class="chevron-icon" onclick="toggleExpand(event)">▼</button>
+            </div>
+            <div class="request-expanded">
+              <div class="request-meds">
+                <strong>Items:</strong> ${ord.items} medicines
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      listEl.innerHTML = html;
+    }
+
+    function filterOrders(status, btn) {
+      document.querySelectorAll('#ordersTab .filter-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      document.querySelectorAll('[data-status]').forEach(card => {
+        card.style.display = status === 'all' || card.dataset.status === status ? '' : 'none';
+      });
+    }
+
+    // Utility Functions
+    function toggleExpand(event) {
+      event.stopPropagation();
+      const card = event.target.closest('.request-card');
+      const expanded = card.querySelector('.request-expanded');
+      const chevron = card.querySelector('.chevron-icon');
+
+      if (expanded) expanded.classList.toggle('active');
+      if (chevron) chevron.classList.toggle('open');
+    }
+
+    function toggleMenu() {
+      // Menu functionality can be expanded
+      alert('Menu opened');
+    }
+
+    // Initialize on page load
+    window.addEventListener('DOMContentLoaded', initializeApp);
+  </script>
+</body>
+</html>
